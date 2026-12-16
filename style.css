@@ -15,3 +15,5 @@ a{color:#8ecbff}code{word-break:break-all}
 .banner{background:#5a4300;color:#ffe08a;border-radius:12px;padding:12px;font-weight:700}
 #status{position:sticky;top:64px;background:#243264;border-radius:12px;padding:10px 12px;z-index:5}
 input{font-size:16px}
+
+button:disabled{opacity:.5;cursor:not-allowed}

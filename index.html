@@ -6,6 +6,11 @@
 <title>Nevia Stake — Testnet Staking dApp</title>
 <meta name="description" content="Free testnet staking dApp demo. Test tokens only, no real money.">
 <meta name="theme-color" content="#0b1020">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Nevia Stake — Testnet Staking dApp">
+<meta property="og:description" content="Free educational staking on BSC Testnet. Test tokens only, no real money, no seed phrase ever.">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
@@ -14,12 +19,14 @@
 <header>
   <div class="logo">◆ Nevia Stake</div>
   <span class="pill">TESTNET ONLY</span>
+  <button id="installBtn" type="button" class="ghost" hidden>Install</button>
   <button id="connectBtn" type="button">Connect Wallet</button>
 </header>
 
 <main>
   <p id="demoBanner" class="banner">DEMO — contract এখনো deploy হয়নি, button-এ হিসাব/status দেখাবে</p>
   <p id="status" role="status"></p>
+  <p><a id="txLink" class="link" href="#" target="_blank" rel="noopener noreferrer" hidden></a></p>
   <section class="hero">
     <h1>Token lock রেখে reward শেখো</h1>
     <p>একদম ফ্রি testnet demo — test token, real টাকা নয়। Trust Wallet / MetaMask দিয়ে connect করো।</p>
@@ -33,14 +40,21 @@
     <div class="row"><span>NVTT balance</span><b id="bal">—</b></div>
     <div class="row"><span>Staked</span><b id="stakedBal">—</b></div>
     <div class="row"><span>Reward earned</span><b id="earnedBal">—</b></div>
-    <button id="switchBtn" type="button" class="ghost">Switch to BSC Testnet (free)</button>
+    <div class="row"><span>এখন claim করা যাবে</span><b id="claimableBal">—</b></div>
+    <div class="row"><span>Reward reserve</span><b id="reserveBal">—</b></div>
+    <div class="row"><span>মোট staked (সবার)</span><b id="totalBal">—</b></div>
+    <div class="btns">
+      <button id="switchBtn" type="button" class="ghost">Switch to BSC Testnet (free)</button>
+      <button id="refreshBtn" type="button" class="ghost">Refresh</button>
+    </div>
   </section>
 
   <section class="card">
     <h2>1) Free test token নাও</h2>
     <p>প্রতিদিন 100 NVTT free claim (testnet)। Gas-এর জন্য free test BNB faucet থেকে নাও।</p>
-    <button id="claimBtn" type="button">Claim 100 NVTT</button>
-    <a class="link" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">Free test BNB faucet ↗</a>
+    <p class="note" id="claimNote"></p>
+    <button id="claimBtn" type="button" data-tx>Claim 100 NVTT</button>
+    <a class="link" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer">Free test BNB faucet ↗</a>
   </section>
 
   <section class="card">
@@ -49,17 +63,17 @@
       <input id="stakeAmt" inputmode="decimal" placeholder="e.g. 50">
     </label>
     <div class="btns">
-      <button id="approveBtn" type="button" class="ghost">Approve</button>
-      <button id="stakeBtn" type="button">Stake</button>
+      <button id="approveBtn" type="button" class="ghost" data-tx>Approve</button>
+      <button id="stakeBtn" type="button" data-tx>Stake</button>
     </div>
     <label>Unstake amount
       <input id="unstakeAmt" inputmode="decimal" placeholder="e.g. 50">
     </label>
     <div class="btns">
-      <button id="unstakeBtn" type="button" class="ghost">Unstake</button>
-      <button id="rewardBtn" type="button">Claim Reward</button>
+      <button id="unstakeBtn" type="button" class="ghost" data-tx>Unstake</button>
+      <button id="rewardBtn" type="button" data-tx>Claim Reward</button>
     </div>
-    <p class="note">Demo APR 20% (test token-এ)। Contract deploy না হলে button demo mode-এ হিসাব দেখাবে।</p>
+    <p class="note"><span id="aprLabel">APR 20% (test token)</span>। Reward reserve থেকে দেওয়া হয় — reserve কম থাকলে partial claim হবে, বাকিটা pending থাকবে। Staked principal সবসময় unstake করা যায়।</p>
   </section>
 
   <section class="card">
@@ -67,6 +81,11 @@
     <label>Stake (NVTT)<input id="calcAmt" inputmode="decimal" value="100"></label>
     <label>Days<input id="calcDays" inputmode="numeric" value="30"></label>
     <div class="row"><span>Estimated reward</span><b id="calcOut">—</b></div>
+  </section>
+
+  <section class="card">
+    <h2>ঝুঁকি ও নিয়ম</h2>
+    <p class="note">এটা educational testnet demo। NVTT test token-এর কোনো দাম নেই, real টাকা deposit/withdraw হয় না, income guaranteed নয়। Mainnet-এ এই contract ব্যবহার করবে না। Wallet-এ transaction approve করার আগে network BSC Testnet (chain 97) কিনা দেখে নাও।</p>
   </section>
 
   <footer>

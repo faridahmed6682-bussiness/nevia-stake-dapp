@@ -1,0 +1,12 @@
+{
+  "name": "nevia-stake-dapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nevia Stake — free BSC Testnet staking dApp (test tokens only)",
+  "scripts": { "test": "node tests/run-tests.js" },
+  "devDependencies": {
+    "ethers": "6.17.0",
+    "ganache": "7.9.2",
+    "solc": "0.8.28"
+  }
+}

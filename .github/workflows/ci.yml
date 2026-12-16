@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dev dependencies (pinned)
+        run: npm install --no-audit --no-fund
+      - name: Run tests (contract compile + EVM behavior + frontend checks)
+        id: tests
+        run: npm test 2>&1 | tee test.log; exit ${PIPESTATUS[0]}
+      - name: Job summary with exact failing lines
+        if: failure()
+        run: |
+          {
+            echo "## ❌ Failing lines"
+            echo '```'
+            grep -E '^FAIL' test.log || tail -50 test.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
