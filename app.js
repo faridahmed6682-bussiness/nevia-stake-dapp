@@ -45,11 +45,21 @@ async function send(to, data) {
   if (!account) throw new Error("আগে wallet connect করো");
   const chain = await rpc("eth_chainId", []);
   if (chain !== C.chainId) throw new Error("আগে BSC Testnet-এ switch করো — mainnet-এ পাঠানো হবে না");
-  const hash = await rpc("eth_sendTransaction", [{ from: account, to, data }]);
-  status("Transaction পাঠানো হয়েছে: " + hash.slice(0, 14) + "…");
+  const hash = await rpc("eth_sendTransaction", [{ from: account, to, data, chainId: C.chainId }]);
+  status("Transaction পাঠানো হয়েছে, confirm হচ্ছে… " + hash.slice(0, 14) + "…");
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const rc = await rpc("eth_getTransactionReceipt", [hash]).catch(() => null);
+    if (rc) {
+      status(rc.status === "0x1" ? "সফল ✓ " + C.explorer + "/tx/" + hash : "Transaction fail হয়েছে (revert) — আবার চেষ্টা করো");
+      await refresh();
+      return hash;
+    }
+  }
+  status("Confirm হতে দেরি হচ্ছে — explorer-এ দেখো: " + C.explorer + "/tx/" + hash);
   return hash;
 }
-function deployed() { return C.tokenAddress && C.stakeAddress; }
+function deployed() { const ok = (x) => /^0x[0-9a-fA-F]{40}$/.test(x || ""); return ok(C.tokenAddress) && ok(C.stakeAddress); }
 
 async function refresh() {
   $("contractAddr").textContent = C.stakeAddress || "not deployed yet";
@@ -104,14 +114,15 @@ function demoGuard(action) {
 }
 
 function calc() {
-  const amt = parseFloat($("calcAmt").value) || 0;
-  const days = parseFloat($("calcDays").value) || 0;
+  const amt = Math.max(0, parseFloat($("calcAmt").value) || 0);
+  const days = Math.max(0, parseFloat($("calcDays").value) || 0);
   const reward = amt * (C.demoAprPercent / 100) * (days / 365);
   $("calcOut").textContent = reward.toFixed(4) + " NVTT (test)";
 }
 
 $("connectBtn").addEventListener("click", connect);
 $("switchBtn").addEventListener("click", switchNet);
+document.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 3000); }));
 $("claimBtn").addEventListener("click", async () => {
   if (demoGuard("Claim")) return;
   try { await send(C.tokenAddress, SEL.claim); setTimeout(refresh, 4000); }
@@ -140,8 +151,9 @@ $("rewardBtn").addEventListener("click", async () => {
 $("calcAmt").addEventListener("input", calc);
 $("calcDays").addEventListener("input", calc);
 if (window.ethereum && window.ethereum.on) {
-  window.ethereum.on("accountsChanged", (a) => { account = a[0] || null; refresh(); });
+  window.ethereum.on("accountsChanged", (a) => { account = a[0] || null; if (!account) { $("addr").textContent = "Not connected"; $("bal").textContent = "—"; $("stakedBal").textContent = "—"; $("earnedBal").textContent = "—"; } refresh(); });
   window.ethereum.on("chainChanged", refresh);
 }
+if (deployed()) $("demoBanner").hidden = true;
 calc(); refresh();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -11,3 +11,7 @@ label{display:block;margin:10px 0}input{width:100%;padding:12px;border-radius:10
 .link{display:inline-block;margin-left:12px;color:#8ecbff}.note{color:#aab6e8;font-size:14px}
 #status{min-height:24px;color:#ffd166}footer{color:#aab6e8;font-size:14px;padding-bottom:32px}
 a{color:#8ecbff}code{word-break:break-all}
+
+.banner{background:#5a4300;color:#ffe08a;border-radius:12px;padding:12px;font-weight:700}
+#status{position:sticky;top:64px;background:#243264;border-radius:12px;padding:10px 12px;z-index:5}
+input{font-size:16px}
