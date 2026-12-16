@@ -12,7 +12,7 @@ function encodeUint(n) { return pad32(BigInt(n).toString(16)); }
 function encodeAddr(a) { return pad32(a.toLowerCase()); }
 function toWei(amountStr) {
   const s = String(amountStr).trim();
-  if (!/^\d+(\.\d{1,18})?$/.test(s)) throw new Error("সঠিক amount দাও");
+  if (!/^\d+(\.\d{1,18})?$/.test(s) || parseFloat(s) <= 0) throw new Error("সঠিক amount দাও");
   const [w, f = ""] = s.split(".");
   return BigInt(w) * 10n ** 18n + BigInt((f + "0".repeat(18)).slice(0, 18) || "0");
 }
@@ -43,6 +43,8 @@ async function call(to, data) {
 }
 async function send(to, data) {
   if (!account) throw new Error("আগে wallet connect করো");
+  const chain = await rpc("eth_chainId", []);
+  if (chain !== C.chainId) throw new Error("আগে BSC Testnet-এ switch করো — mainnet-এ পাঠানো হবে না");
   const hash = await rpc("eth_sendTransaction", [{ from: account, to, data }]);
   status("Transaction পাঠানো হয়েছে: " + hash.slice(0, 14) + "…");
   return hash;
