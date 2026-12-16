@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: nevia-stake-dapp
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

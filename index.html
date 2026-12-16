@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nevia Stake — Testnet Staking dApp</title>
+<meta name="description" content="Free testnet staking dApp demo. Test tokens only, no real money.">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">◆ Nevia Stake</div>
+  <span class="pill">TESTNET ONLY</span>
+  <button id="connectBtn" type="button">Connect Wallet</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Token lock রেখে reward শেখো</h1>
+    <p>একদম ফ্রি testnet demo — test token, real টাকা নয়। Trust Wallet / MetaMask দিয়ে connect করো।</p>
+    <p class="warn">⚠️ Seed phrase কখনো দেবে না। এই site কখনো seed phrase চায় না। Reward guaranteed নয়।</p>
+  </section>
+
+  <section class="card" id="walletCard">
+    <h2>Wallet</h2>
+    <div class="row"><span>Address</span><b id="addr">Not connected</b></div>
+    <div class="row"><span>Network</span><b id="net">—</b></div>
+    <div class="row"><span>NVTT balance</span><b id="bal">—</b></div>
+    <div class="row"><span>Staked</span><b id="stakedBal">—</b></div>
+    <div class="row"><span>Reward earned</span><b id="earnedBal">—</b></div>
+    <button id="switchBtn" type="button" class="ghost">Switch to BSC Testnet (free)</button>
+  </section>
+
+  <section class="card">
+    <h2>1) Free test token নাও</h2>
+    <p>প্রতিদিন 100 NVTT free claim (testnet)। Gas-এর জন্য free test BNB faucet থেকে নাও।</p>
+    <button id="claimBtn" type="button">Claim 100 NVTT</button>
+    <a class="link" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">Free test BNB faucet ↗</a>
+  </section>
+
+  <section class="card">
+    <h2>2) Stake করো</h2>
+    <label>Amount (NVTT)
+      <input id="stakeAmt" inputmode="decimal" placeholder="e.g. 50">
+    </label>
+    <div class="btns">
+      <button id="approveBtn" type="button" class="ghost">Approve</button>
+      <button id="stakeBtn" type="button">Stake</button>
+    </div>
+    <label>Unstake amount
+      <input id="unstakeAmt" inputmode="decimal" placeholder="e.g. 50">
+    </label>
+    <div class="btns">
+      <button id="unstakeBtn" type="button" class="ghost">Unstake</button>
+      <button id="rewardBtn" type="button">Claim Reward</button>
+    </div>
+    <p class="note">Demo APR 20% (test token-এ)। Contract deploy না হলে button demo mode-এ হিসাব দেখাবে।</p>
+  </section>
+
+  <section class="card">
+    <h2>Reward calculator</h2>
+    <label>Stake (NVTT)<input id="calcAmt" inputmode="decimal" value="100"></label>
+    <label>Days<input id="calcDays" inputmode="numeric" value="30"></label>
+    <div class="row"><span>Estimated reward</span><b id="calcOut">—</b></div>
+  </section>
+
+  <p id="status" role="status"></p>
+  <footer>
+    <p>Nevia Stake — educational testnet demo. No real money, no deposit, no guaranteed income.</p>
+    <p><a href="privacy.html">Privacy</a> · Contract: <code id="contractAddr">not deployed yet</code></p>
+  </footer>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
